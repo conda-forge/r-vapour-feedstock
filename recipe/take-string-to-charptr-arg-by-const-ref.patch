@@ -1,0 +1,38 @@
+From b5304ad36162309db99c1d1c76f6c9e99f1da6d2 Mon Sep 17 00:00:00 2001
+From: Matthew Feickert <matthew.feickert@cern.ch>
+Date: Wed, 16 Dec 2026 11:09:02 -0700
+Subject: [PATCH] Take string_to_charptr's argument by const reference
+
+string_to_charptr returns pointers into the strings of its argument, but
+took that argument by value, so the pointers referred into a copy. When a
+by-value parameter is destroyed is implementation-defined: under the MSVC
+ABI the callee destroys it on return, so the caller gets dangling
+pointers. On Windows, buildvrt() then passed garbage to
+GDALBuildVRTOptionsNew and failed with "Zero positional arguments
+expected" instead of reporting the source that cannot be opened.
+
+Take the argument by const reference so the pointers refer into the
+caller's strings, as upstream did in hypertidy/vapour commit b12dbc49.
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ inst/include/common/common_vapour.h | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/inst/include/common/common_vapour.h b/inst/include/common/common_vapour.h
+index 1521158..8b5f533 100644
+--- a/inst/include/common/common_vapour.h
++++ b/inst/include/common/common_vapour.h
+@@ -6,7 +6,8 @@
+ #include <cpp11.hpp>
+ 
+ // written by R Hijmans in terra
+-inline std::vector<char *> string_to_charptr(std::vector<std::string> s) {
++// The pointers refer into 's', which must outlive the result.
++inline std::vector<char *> string_to_charptr(const std::vector<std::string> &s) {
+ 	size_t n = s.size();
+ 	std::vector<char *> out(n + 1);
+ 	for (size_t i = 0; i < n; i++) {
+-- 
+2.56.1
+
