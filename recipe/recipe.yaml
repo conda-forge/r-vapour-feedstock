@@ -38,9 +38,15 @@ requirements:
     - if: build_platform != target_platform
       then:
         - cross-r-base ${{ r_base }}.*
-    # See variants.yaml
-    - ${{ compiler("c") }}
-    - ${{ compiler("cxx") }}
+    # vapour uses the GDAL C++ API, and conda-forge's Windows GDAL is built with
+    # MSVC, so build with the MSVC-ABI compatible r_clang (as r-sf does) rather
+    # than MinGW-w64.
+    - if: win
+      then:
+        - ${{ compiler("r_clang") }}
+      else:
+        - ${{ compiler("c") }}
+        - ${{ compiler("cxx") }}
     - if: win
       then:
         - m2-filesystem
