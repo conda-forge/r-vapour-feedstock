@@ -16,6 +16,10 @@ source:
     # conda-forge's Windows gdal.pc is MSVC-style and breaks R's link command,
     # so link the GDAL and PROJ import libraries directly (as r-sf does).
     - link-conda-forge-gdal-proj-on-windows.patch
+    # string_to_charptr returned pointers into a by-value copy of its
+    # argument, which dangle under the MSVC ABI; backport of upstream
+    # hypertidy/vapour commit b12dbc49, remove for vapour > 0.20.0.
+    - take-string-to-charptr-arg-by-const-ref.patch
     - if: win
       then:
         # The r_clang wrapper drops R's generated tmp.def export list, so
