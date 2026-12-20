@@ -1,5 +1,3 @@
-c_compiler:
-- r_clang
 c_stdlib:
 - vs
 channel_sources:
@@ -8,8 +6,6 @@ channel_targets:
 - conda-forge main
 cran_mirror:
 - https://cloud.r-project.org
-cxx_compiler:
-- r_clang
 libgdal_core:
 - '3.13'
 pin_run_as_build:
